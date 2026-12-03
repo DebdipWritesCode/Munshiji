@@ -37,6 +37,12 @@ export interface CustomColumn<T> {
 
 const minWidth = "180px";
 
+// Keeps the Delegate column pinned while the score columns scroll
+// horizontally. Needs an opaque background (set per cell) so the
+// scrolled content doesn't show through; the shadow marks the edge.
+const stickyFirstColClass =
+  "sticky left-0 z-10 shadow-[4px_0_6px_-2px_rgba(0,0,0,0.08)]";
+
 interface DataTableProps<T> {
   columns: CustomColumn<T>[];
   data: T[];
@@ -53,15 +59,20 @@ export function DataTable<T>({ columns, data }: DataTableProps<T>) {
   const top3DelegatesIds = getTopDelegates(scores, 3);
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white shadow-sm overflow-x-auto w-[90vw]">
-      <div className="inline-block min-w-full align-middle">
+    // Only ONE element may scroll horizontally: the <Table> wrapper.
+    // `position: sticky` pins to the nearest scrolling ancestor, so a second
+    // overflow-x-auto box here would stop the Delegate column from sticking.
+    <div className="rounded-lg border border-gray-200 bg-white shadow-sm overflow-hidden w-[90vw]">
+      <div className="w-full">
         <Table className="min-w-full divide-y divide-gray-200">
           <TableHeader className="bg-gray-50">
             <TableRow>
               {columns.map((column, index) => (
                 <TableHead
                   key={column.id ?? index}
-                  className="px-6 py-3 text-left text-md font-medium text-gray-500 uppercase tracking-wider"
+                  className={`px-6 py-3 text-left text-md font-medium text-gray-500 uppercase tracking-wider ${
+                    index === 0 ? stickyFirstColClass + " bg-gray-50 z-20" : ""
+                  }`}
                   style={{ minWidth: minWidth || "150px" }} // Set minimum width
                 >
                   <div className="flex justify-between items-center gap-2">
@@ -122,7 +133,9 @@ export function DataTable<T>({ columns, data }: DataTableProps<T>) {
                             <TooltipTrigger asChild>
                               <TableCell
                                 key={column.id ?? colIndex}
-                                className={`px-6 py-4 whitespace-nowrap text-sm text-gray-900 ${rowClassName} ${borderClass}`}
+                                className={`px-6 py-4 whitespace-nowrap text-sm text-gray-900 ${
+                                  isFirst ? stickyFirstColClass + " bg-white" : ""
+                                } ${rowClassName} ${borderClass}`}
                                 style={{ minWidth: minWidth || "150px" }}>
                                 {column.header === "Delegate" ? (
                                   <DelegateNameCell

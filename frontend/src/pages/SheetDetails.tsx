@@ -1,5 +1,6 @@
 import api from "@/api/axios";
 import LogoutDialog from "@/components/auth/LogoutDialog";
+import BulkCreateDelegatesDialog from "@/components/delegate/BulkCreateDelegatesDialog";
 import CreateDelegateButton from "@/components/delegate/CreateDelegateButton";
 import ExportButton from "@/components/ExportButton";
 import CreateParameterDialog from "@/components/parameter/CreateParameterDialog";
@@ -162,7 +163,10 @@ const SheetDetails = () => {
 
       {!loading && !error && scoreSheet && scoreSheet.id > 0 && (
         <div className="w-full flex justify-between items-center pr-10">
-          <CreateDelegateButton score_sheet_id={score_sheet_id} />
+          <div className="flex items-center gap-3">
+            <CreateDelegateButton score_sheet_id={score_sheet_id} />
+            <BulkCreateDelegatesDialog score_sheet_id={score_sheet_id} />
+          </div>
           <SortScoresButton />
         </div>
       )}
